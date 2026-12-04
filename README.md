@@ -118,10 +118,12 @@ Durations are reported in seconds. Metrics with no eligible observations are
 ## Dashboard and GitHub deployment
 
 The Streamlit dashboard is available locally at `http://localhost:8501`. It
-provides an intent/config preview, mock drift experiments, device scan status,
-and a metrics/event view. The web interface has no device deployment controls.
-Network configuration changes remain in the separate CLI workflow described
-above.
+provides inventory and latest scan status, the YAML intent and rendered
+configuration, structured drift differences and mock device state, complete
+filterable event records, MTTD/MTTR and detection metrics, and telemetry stack
+configuration. The web interface has no device deployment controls. Network
+configuration changes remain in the separate CLI workflow described above.
+Avoid publishing sensitive inventory, intent, or event data on a public service.
 
 The repository includes a GitHub Actions test workflow and a Render Blueprint.
 The dashboard container installs only `requirements-web.txt`; the full
