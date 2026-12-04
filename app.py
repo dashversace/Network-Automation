@@ -209,11 +209,26 @@ def main() -> None:
             value=False,
         )
         if st.button("Run drift scan"):
-            st.session_state["drift_results"] = detect(
-                strict_descriptions=strict_descriptions
-            )
-        if "drift_results" in st.session_state:
-            results = st.session_state["drift_results"]
+            detect(strict_descriptions=strict_descriptions)
+
+        assessments = _latest_assessments(read_events(EVENTS_FILE))
+        if assessments:
+            assessment_rows = [
+                {
+                    "host": host,
+                    "detected": assessment.get("detected"),
+                    "ground truth drift": assessment.get("ground_truth_drift"),
+                    "differences": len(assessment.get("differences") or []),
+                    "assessed at": assessment.get("detected_at", assessment.get("timestamp")),
+                }
+                for host, assessment in sorted(assessments.items())
+            ]
+            st.caption("Latest saved assessments, including scans run from the terminal.")
+            st.dataframe(assessment_rows, width="stretch", hide_index=True)
+            results = {
+                host: assessment.get("differences") or []
+                for host, assessment in assessments.items()
+            }
             rows = _difference_rows(results)
             if rows:
                 st.error(f"Drift found: {len(rows)} difference(s)")
@@ -221,7 +236,9 @@ def main() -> None:
                 with st.expander("Complete structured scan result"):
                     st.json(results, expanded=True)
             else:
-                st.success("No drift found for the latest scan.")
+                st.success("The latest saved assessments found no drift.")
+        else:
+            st.info("No drift assessment has been saved yet. Run a drift scan to create one.")
 
         st.divider()
         st.subheader("Mock drift experiment")
