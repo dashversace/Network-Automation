@@ -1,0 +1,5 @@
+hosts:
+  - name: r1
+    hostname: 192.0.2.10
+    platform: ios
+    port: 22

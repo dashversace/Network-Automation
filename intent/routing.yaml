@@ -1,0 +1,15 @@
+routing:
+  ospf:
+    process_id: 1
+    networks:
+      - prefix: 192.0.2.0
+        wildcard: 0.0.0.255
+        area: 0
+      - prefix: 10.255.0.1
+        wildcard: 0.0.0.0
+        area: 0
+  bgp:
+    enabled: false
+    local_as: 65001
+    router_id: 10.255.0.1
+    neighbors: []

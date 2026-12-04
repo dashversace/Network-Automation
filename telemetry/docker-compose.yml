@@ -1,0 +1,47 @@
+services:
+  influxdb:
+    image: influxdb:2.7
+    ports:
+      - "8086:8086"
+    volumes:
+      - influxdb-data:/var/lib/influxdb2
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: ${INFLUXDB_USERNAME:-admin}
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUXDB_PASSWORD:-local-dev-change-me}
+      DOCKER_INFLUXDB_INIT_ORG: ${INFLUXDB_ORG:-network-lab}
+      DOCKER_INFLUXDB_INIT_BUCKET: ${INFLUXDB_BUCKET:-automation}
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUXDB_TOKEN:-local-dev-token-change-me}
+
+  telegraf:
+    image: telegraf:1.30
+    depends_on:
+      - influxdb
+    volumes:
+      - ./telegraf.conf:/etc/telegraf/telegraf.conf:ro
+      - ../metrics:/var/log/network-automation:ro
+    environment:
+      INFLUXDB_URL: http://influxdb:8086
+      INFLUXDB_ORG: ${INFLUXDB_ORG:-network-lab}
+      INFLUXDB_BUCKET: ${INFLUXDB_BUCKET:-automation}
+      INFLUXDB_TOKEN: ${INFLUXDB_TOKEN:-local-dev-token-change-me}
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    depends_on:
+      - influxdb
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-local-dev-change-me}
+      INFLUXDB_TOKEN: ${INFLUXDB_TOKEN:-local-dev-token-change-me}
+      INFLUXDB_ORG: ${INFLUXDB_ORG:-network-lab}
+      INFLUXDB_BUCKET: ${INFLUXDB_BUCKET:-automation}
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+
+volumes:
+  influxdb-data:
+  grafana-data:

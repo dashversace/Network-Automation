@@ -1,0 +1,32 @@
+! Generated from YAML intent. Review before deployment.
+{% for vlan in vlans %}
+vlan {{ vlan.id }}
+ name {{ vlan.name }}
+{% endfor %}
+{% for interface in interfaces %}
+interface {{ interface.name }}
+ description {{ interface.description }}
+{% if interface.enabled %}
+ no shutdown
+{% else %}
+ shutdown
+{% endif %}
+ ip address {{ interface.ip_address }} {{ interface.subnet_mask }}
+{% endfor %}
+{% for acl in acls %}
+ip access-list extended {{ acl.name }}
+{% for rule in acl.rules %}
+ {{ rule }}
+{% endfor %}
+{% endfor %}
+router ospf {{ routing.ospf.process_id }}
+{% for network in routing.ospf.networks %}
+ network {{ network.prefix }} {{ network.wildcard }} area {{ network.area }}
+{% endfor %}
+{% if routing.bgp.enabled %}
+router bgp {{ routing.bgp.local_as }}
+ bgp router-id {{ routing.bgp.router_id }}
+{% for neighbor in routing.bgp.neighbors %}
+ neighbor {{ neighbor.address }} remote-as {{ neighbor.remote_as }}
+{% endfor %}
+{% endif %}

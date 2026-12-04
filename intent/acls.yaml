@@ -1,0 +1,5 @@
+acls:
+  - name: MGMT-IN
+    rules:
+      - permit tcp any host 192.0.2.1 eq 22
+      - deny ip any any log

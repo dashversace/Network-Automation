@@ -1,0 +1,6 @@
+Jinja2>=3.1,<4
+PyYAML>=6.0,<7
+nornir>=3.3,<4
+nornir-napalm>=0.5,<1
+napalm>=5,<6
+streamlit>=1.50,<2
